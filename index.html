@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planner</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
+<style>
+/* Planner · creme quente, café expresso e terracota; Urbanist */
+:root{color-scheme:light;
+--bg:#f6f1eb;--card:#fffdfa;--ink:#2a201b;--mut:#8b7e74;--line:#e9e0d6;--soft:#efe7de;--esp:#3a2a22;--acc:#b06e4b;
+--ok:#2f7d4f;--okb:#e3f1e7;--wa:#b7791f;--wab:#fbefd9;--no:#b8443b;--nob:#f9e4e1;--ag:#2d4a7a;--agb:#e2e9f5;--pub:#1f5f3a;--pubb:#d9ecdf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Urbanist,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.boot{display:grid;place-items:center;min-height:100vh;color:var(--mut)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+
+/* Login */
+.login{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.lp{background:var(--esp);color:#f3ece5;padding:clamp(28px,5vw,60px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.lp h1{font-size:clamp(32px,4.5vw,52px);line-height:1.08;font-weight:500;margin:0 0 14px}
+.lp h1 em{color:#e2a27f;font-style:italic}
+.lp p{color:#cdbfb3;max-width:36ch;margin:0}
+.lp small{color:#9c8b7e;font-size:13px}
+.lf{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(28px,6vw,80px);max-width:520px;width:100%;margin:0 auto}
+.lf h2{font-size:26px;font-weight:600;margin:0 0 6px}
+.lf label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.link{border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;padding:6px;align-self:center}
+.wide{width:100%}
+.err{color:var(--no);font-size:14px;margin:0;min-height:1.4em}
+@media(max-width:760px){.login{grid-template-columns:1fr}.lp{min-height:auto}.lp h1{font-size:32px}}
+
+/* Topo */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;line-height:1.15}
+.brand.light{color:#f3ece5}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--esp);flex:none}
+.light .dot{background:#e2a27f}
+.brand small{display:block;font-size:13px;color:var(--mut)}
+.light small{color:#cdbfb3}
+.brand b{font-weight:700;font-size:15px}
+.usr{display:flex;align-items:center;gap:8px;font-size:14px;text-align:end}
+.usr small{display:block;color:var(--mut);font-size:13px}
+.back{display:inline-block;margin-top:16px;color:var(--mut);font-size:14px;font-weight:600;text-decoration:none}
+.back:hover{color:var(--ink)}
+
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;padding:24px 0 18px}
+.hl{display:flex;align-items:center;gap:14px}
+.logo{width:56px;height:56px;border-radius:50%;background:var(--soft) center/cover;display:grid;place-items:center;font-weight:700;font-size:22px;color:var(--acc);flex:none;border:1px solid var(--line)}
+.kick{font-size:13px;color:var(--mut);margin:0 0 4px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:600;text-wrap:balance;letter-spacing:-.01em}
+h2.sec{font-size:20px;font-weight:600;margin:28px 0 12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;min-height:44px;font-weight:600;font-size:15px;white-space:nowrap}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:14px}
+.btn.pr{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.esp{background:var(--esp);border-color:var(--esp);color:#fff}
+.btn.dg{color:var(--no);border-color:transparent;background:none}
+.btn:disabled{opacity:.5;cursor:default}
+
+.mon{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;margin-bottom:14px;text-align:center}
+.mon button{border:0;background:none;width:44px;height:44px;border-radius:12px;font-size:22px;color:var(--mut)}
+.mon small{display:block;font-size:13px;color:var(--mut);line-height:1}
+.mon b{font-size:22px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:start}
+.stat span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat b{font-size:26px;font-weight:600;line-height:1.2}
+.stat[aria-pressed=true]{border-color:var(--esp);box-shadow:inset 0 0 0 1px var(--esp)}
+.vbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 16px;min-height:38px;font-weight:600;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--esp);color:#fff}
+.flt{font-size:14px;color:var(--mut)}
+.flt button{border:0;background:none;color:var(--acc);font-weight:600;padding:4px}
+
+/* Painel */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ccard{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:start;width:100%}
+.ccard:hover{border-color:var(--esp)}
+.ccard .logo{width:44px;height:44px;font-size:18px}
+.ccard b{display:block;font-size:16px}
+.ccard small{display:block;color:var(--mut);font-size:13px}
+.ccard .cnts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.rev{display:grid;gap:8px}
+.ritem{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;text-align:start;width:100%}
+.ritem .th{width:52px;aspect-ratio:4/5;border-radius:8px;background:var(--soft) center/cover}
+.ritem .k{font-size:13px;color:var(--mut);font-weight:600}
+.ritem .q{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;display:grid;gap:12px}
+.panel h3{margin:0;font-size:17px}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.acc small{color:var(--mut)}
+
+/* Calendário, feed, lista */
+.cal{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cal .wd,.cal .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal .wd div{font-size:13px;color:var(--mut);padding:10px;text-align:center;border-bottom:1px solid var(--line)}
+.cal .day{min-height:110px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px}
+.cal .day:nth-child(7n){border-right:0}
+.cal .day.out{background:var(--soft);opacity:.5}
+.cal .n{font-size:13px;color:var(--mut);font-weight:600}
+.cal .day.td .n{color:#fff;background:var(--acc);border-radius:999px;width:24px;text-align:center}
+.chip{display:flex;align-items:center;gap:5px;border:0;border-radius:8px;padding:4px 6px;font-size:13px;font-weight:600;text-align:start;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chip i{width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+.st-pendente{background:var(--soft);color:var(--mut)}.st-aprovado{background:var(--okb);color:var(--ok)}.st-alteracoes{background:var(--wab);color:var(--wa)}
+.st-nao_aprovado{background:var(--nob);color:var(--no)}.st-agendado{background:var(--agb);color:var(--ag)}.st-publicado{background:var(--pubb);color:var(--pub)}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-weight:600;font-size:13px;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;max-width:760px;margin-inline:auto}
+.tile{position:relative;aspect-ratio:4/5;border:0;padding:0;background:var(--soft);overflow:hidden;display:block;width:100%}
+.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.tile:hover img{transform:scale(1.03)}
+.ph{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--mut);font-weight:600;font-size:14px;padding:8px}
+.ph small{font-weight:400;font-size:13px}
+.tile .d{position:absolute;left:6px;top:6px;background:rgb(0 0 0/.5);color:#fff;font-size:13px;font-weight:600;border-radius:6px;padding:1px 7px}
+.tile .f{position:absolute;right:7px;top:7px;width:20px;height:20px;color:#fff;filter:drop-shadow(0 1px 2px rgb(0 0 0/.6))}
+.tile .badge{position:absolute;left:6px;bottom:6px}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.row .th{width:72px;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--soft);position:relative}
+.row .th img,.row .th video{width:100%;height:100%;object-fit:cover}
+.row .k{font-size:13px;color:var(--mut);font-weight:600}
+.row .cap{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
+.empty{text-align:center;color:var(--mut);padding:50px 10px 60px;border:1px dashed var(--line);border-radius:18px;background:var(--card)}
+.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:4px}
+
+/* Janela da publicação */
+dialog{border:0;padding:0;border-radius:22px;width:min(1040px,96vw);max-height:92vh;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog.small{width:min(440px,94vw)}
+dialog::backdrop{background:rgb(20 14 10/.7)}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-height:92vh}
+.small .dl{grid-template-columns:1fr}
+.media{position:relative;background:#120e0b;max-height:92vh;min-height:420px}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none;position:absolute;inset:0}
+.car>*{flex:0 0 100%;scroll-snap-align:center;width:100%;height:100%;object-fit:contain}
+.car .ph{position:static;color:#b7a99d}
+.nav{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;border-radius:50%;border:0;background:rgb(255 255 255/.88);color:#222;font-size:20px;display:grid;place-items:center}
+.nav.p{left:10px}.nav.n{right:10px}
+.cnt{position:absolute;right:10px;top:10px;background:rgb(0 0 0/.6);color:#fff;font-size:13px;border-radius:999px;padding:2px 9px}
+.side{display:flex;flex-direction:column;overflow-y:auto;max-height:92vh}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.sh .x{border:0;background:none;font-size:28px;line-height:1;width:44px;height:44px;margin:-8px -12px -8px 0}
+.sb{padding:16px 20px 22px;display:grid;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.lbl{font-size:13px;color:var(--mut);font-weight:600;display:block;margin-bottom:6px}
+.capt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sbtn button{border:1px solid transparent;border-radius:12px;padding:9px 6px;min-height:44px;font-weight:700;font-size:14px}
+.sbtn button[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.sbtn.team{grid-template-columns:1fr 1fr;margin-top:8px}
+.team .b-ag{background:var(--ag);color:#fff}.team .b-pub{background:var(--pub);color:#fff}
+.tn{font-size:13px;color:var(--mut);text-align:center;margin-top:4px}
+.conv{display:grid;gap:8px}
+.msg{max-width:88%;background:var(--soft);border-radius:14px;padding:8px 12px;font-size:15px}
+.msg.mine{justify-self:end;background:var(--esp);color:#fff}
+.msg.sys{justify-self:center;background:none;color:var(--mut);font-size:13px;font-style:italic;padding:2px}
+.msg .w{font-size:13px;opacity:.75;margin-bottom:2px}
+textarea,input[type=text],input[type=email],input[type=password],input[type=date],select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+.send{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.send textarea{min-height:48px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumbs div{position:relative;width:72px;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--soft)}
+.thumbs img,.thumbs video{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgb(0 0 0/.7);color:#fff;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end}
+.note{font-size:14px;color:var(--mut);margin:0}
+.toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:var(--esp);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+@media(max-width:860px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.three{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.dl{grid-template-columns:1fr;overflow-y:auto}.media{min-height:0;height:58vh}.side{max-height:none;overflow:visible}dialog:not(.small){width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}.dl{max-height:100dvh}.cal .day{min-height:64px;padding:4px}.chip{padding:0;height:8px;font-size:0;border-radius:4px}.chip i{display:none}.usr>div{display:none}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:22px}.grid{gap:2px}.tile .badge{font-size:0;padding:4px;gap:0}.sbtn button{font-size:13px}.two,.three{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="app"><div class="boot">A carregar…</div></div>
+<dialog id="dlg" aria-label="Publicação"><div class="dl" id="dlb"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+// =====================================================
+//  Configuração do Planner
+//  Cola aqui os dois valores do teu projeto Supabase
+//  (Supabase → Project Settings → API).
+// =====================================================
+window.PLANNER_CONFIG = {
+  supabaseUrl: "https://krblpkjpdjzhggtfdumc.supabase.co",       // ex.: https://abcdefgh.supabase.co
+  supabaseKey: "sb_publishable_2p3qQgu3OW4Bxz2oR4oj_g_fVZnmuoa",   // a "publishable key" (nunca a "secret" / "service_role")
+  agency: "Beatriz Media"                       // o nome da tua marca, aparece no site
+};
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(() => {
+'use strict';
+const CFG = window.PLANNER_CONFIG || {};
+const AG = CFG.agency || 'Beatriz Media';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST = {pendente:'Pendente',aprovado:'Aprovado',alteracoes:'Alterações',nao_aprovado:'Não aprovado',agendado:'Agendado',publicado:'Publicado'};
+const FMT = ['Feed','Carrossel','Reel','Story'];
+const NET = ['Instagram','Instagram / Facebook','Facebook','TikTok','LinkedIn'];
+const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const ICON = {
+  Carrossel:'<svg class="f" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h12a2 2 0 0 1 2 2v12h-2V5H7z"/><rect x="3" y="7" width="14" height="14" rx="2"/></svg>',
+  Reel:'<svg class="f" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  Story:'<svg class="f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.4"/></svg>'};
+const STATS = [['aprovado','Aprovados'],['pendente','Pendentes'],['alteracoes','Alterações'],['nao_aprovado','Não aprovados'],['agendado','Agendados'],['publicado','Publicados']];
+
+const pad = n => String(n).padStart(2,'0');
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const parse = s => { const [y,m,d] = (s||'').split('-').map(Number); return y ? new Date(y,m-1,d) : null; };
+const long = s => { const d = parse(s); return d ? d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}) : 'Sem data'; };
+const dia = s => { const d = parse(s); return d ? 'Dia '+pad(d.getDate()) : 'Sem data'; };
+const when = iso => { try { return new Date(iso).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}); } catch(e) { return ''; } };
+const shiftM = (k,n) => { const [y,m] = k.split('-').map(Number); const d = new Date(y,m-1+n,1); return d.getFullYear()+'-'+pad(d.getMonth()+1); };
+const stOf = p => ST[p.status] ? p.status : 'pendente';
+const initial = n => (String(n||'?').trim()[0]||'?').toUpperCase();
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+let sb = null, me = null, prof = null, isAdmin = false, recovering = false;
+let clients = [], client = null, posts = [], comments = {}, urls = {}, accesses = [];
+let month = null, view = 'calendario', filter = null, panel = null, pendingOpen = null;
+let openId = null, mode = 'view', draft = null, busy = false, delArm = false;
+const app = $('#app'), dlg = $('#dlg');
+
+const src = path => urls[path] || '';
+const isVid = m => (m.type||'').startsWith('video');
+const mediaEl = m => isVid(m) ? `<video src="${esc(src(m.path))}" muted playsinline preload="metadata"></video>` : `<img src="${esc(src(m.path))}" alt="" loading="lazy">`;
+const logoEl = (c, cls='logo') => { const u = c && c.logo_path && src(c.logo_path); return `<div class="${cls}" ${u?`style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(initial(c&&c.name))}</div>`; };
+const errText = e => (e && (e.message || e.error_description)) || 'Algo correu mal.';
+
+/* ---------- arranque ---------- */
+function configured(){ return CFG.supabaseUrl && !/COLA_AQUI/.test(CFG.supabaseUrl) && CFG.supabaseKey && !/COLA_AQUI/.test(CFG.supabaseKey); }
+function box(title, text, btn){ app.innerHTML = `<div class="wrap"><div class="empty" style="margin-top:12vh"><b>${esc(title)}</b>${esc(text)}${btn?`<div style="margin-top:16px">${btn}</div>`:''}</div></div>`; }
+
+async function boot(){
+  if (!configured()) { box('Falta ligar o site à base de dados', 'Abre o ficheiro config.js e cola o Project URL e a chave anon do Supabase.'); return; }
+  if (!window.supabase) { box('Não foi possível carregar o sistema de login', 'Verifica a ligação à internet e recarrega a página.'); return; }
+  sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
+  sb.auth.onAuthStateChange((ev) => {
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; showRecovery(); }
+    if (ev === 'SIGNED_OUT') { me = null; prof = null; showLogin(); }
+  });
+  const { data } = await sb.auth.getSession();
+  if (recovering || /type=recovery/.test(location.hash)) { if (!recovering) setTimeout(() => { if (!recovering && data.session) showRecovery(); }, 600); return; }
+  if (data.session) start(data.session.user); else showLogin();
+}
+
+function showLogin(msg){
+  dlg.open && dlg.close();
+  document.title = 'Planner · ' + AG;
+  app.innerHTML = `<div class="login">
+    <div class="lp"><div class="brand light"><div class="dot"></div><div><small>${esc(AG)}</small><b>Planner</b></div></div>
+      <div><h1>Bem-vindo ao planner<br><em>${esc(AG)}.</em></h1><p>Aqui vês o teu feed planeado, lês as legendas e aprovas cada publicação.</p></div>
+      <small>© ${new Date().getFullYear()} ${esc(AG)}</small></div>
+    <form class="lf" id="loginF" novalidate><h2>A minha sessão</h2>
+      <label>Email<input type="email" id="lE" autocomplete="username" required></label>
+      <label>Palavra-passe<input type="password" id="lP" autocomplete="current-password" required></label>
+      <p class="err" id="lMsg">${esc(msg||'')}</p>
+      <button class="btn esp wide" id="lBtn">Entrar</button>
+      <button type="button" class="link" data-a="forgot">Esqueci-me da palavra-passe</button>
+    </form></div>`;
+  $('#loginF').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('#lE').value.trim(), password = $('#lP').value;
+    if (!email || !password) { $('#lMsg').textContent = 'Escreve o email e a palavra-passe.'; return; }
+    $('#lBtn').disabled = true; $('#lMsg').textContent = '';
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    $('#lBtn').disabled = false;
+    if (error) { $('#lMsg').textContent = /confirm/i.test(error.message) ? 'Ainda tens de confirmar o email (vê a tua caixa de correio).' : 'Email ou palavra-passe errados.'; return; }
+    start(data.user);
+  });
+}
+
+function showRecovery(){
+  app.innerHTML = `<div class="login"><div class="lp"><div class="brand light"><div class="dot"></div><div><small>${esc(AG)}</small><b>Planner</b></div></div><div><h1>Nova<br><em>palavra-passe.</em></h1></div><small></small></div>
+    <form class="lf" id="recF" novalidate><h2>Criar nova palavra-passe</h2>
+      <label>Nova palavra-passe<input type="password" id="r1" autocomplete="new-password"></label>
+      <label>Repetir palavra-passe<input type="password" id="r2" autocomplete="new-password"></label>
+      <p class="err" id="rMsg"></p><button class="btn esp wide">Guardar e entrar</button></form></div>`;
+  $('#recF').addEventListener('submit', async e => {
+    e.preventDefault();
+    const a = $('#r1').value, b = $('#r2').value;
+    if (a.length < 6) { $('#rMsg').textContent = 'A palavra-passe precisa de pelo menos 6 caracteres.'; return; }
+    if (a !== b) { $('#rMsg').textContent = 'As duas palavras-passe não são iguais.'; return; }
+    const { data, error } = await sb.auth.updateUser({ password: a });
+    if (error) { $('#rMsg').textContent = errText(error); return; }
+    recovering = false; history.replaceState(null, '', location.pathname);
+    toast('Palavra-passe guardada'); start(data.user);
+  });
+}
+
+async function start(user){
+  me = user;
+  box('A carregar…', '');
+  const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (error || !data) { box('Esta conta ainda não está pronta', 'Fala com a ' + AG + ' para te darem acesso.', '<button class="btn" data-a="out">Sair</button>'); return; }
+  prof = data; isAdmin = prof.role === 'admin';
+  if (isAdmin) { window.onhashchange = route; route(); return; }
+  if (!prof.client_id) { box('A tua conta ainda não está ligada a nenhum cliente', 'Fala com a ' + AG + ' para te darem acesso à tua página.', '<button class="btn" data-a="out">Sair</button>'); return; }
+  openClient(prof.client_id);
+}
+
+function route(){
+  const m = location.hash.match(/^#c-([0-9a-f-]{36})$/i);
+  if (m) openClient(m[1]); else dashboard();
+}
+
+function topbar(){
+  const name = prof.full_name || me.email;
+  return `<header class="top"><div class="brand"><div class="dot"></div><div><small>${esc(AG)}</small><b>Planner</b></div></div>
+    <div class="usr"><div><b>${esc(name)}</b><small>${isAdmin?'Equipa':esc(client?client.name:'Cliente')}</small></div>
+    <button class="btn sm" data-a="pw">Palavra-passe</button><button class="btn sm" data-a="out">Sair</button></div></header>`;
+}
+
+async function signUrls(paths){
+  const need = [...new Set(paths.filter(p => p && !urls[p]))];
+  if (!need.length) return;
+  for (let i = 0; i < need.length; i += 100) {
+    const { data } = await sb.storage.from('media').createSignedUrls(need.slice(i, i+100), 60*60*12);
+    (data||[]).forEach(d => { if (d.signedUrl && d.path) urls[d.path] = d.signedUrl; });
+  }
+}
+
+/* ---------- painel (só a equipa) ---------- */
+async function loadClients(){
+  const { data } = await sb.from('clients').select('*').order('name');
+  clients = data || [];
+}
+async function dashboard(){
+  client = null; panel = panel === 'novo' ? 'novo' : null;
+  if (!month) month = today().slice(0,7);
+  await loadClients();
+  const { data } = await sb.from('posts').select('id,client_id,date,status,format,media,caption').order('date');
+  posts = data || [];
+  const rev = posts.filter(p => p.status === 'alteracoes' || p.status === 'nao_aprovado');
+  comments = {};
+  if (rev.length) {
+    const { data: cs } = await sb.from('comments').select('*').in('post_id', rev.map(p => p.id)).eq('kind','msg').order('created_at');
+    (cs||[]).forEach(c => (comments[c.post_id] = comments[c.post_id] || []).push(c));
+  }
+  await signUrls(clients.map(c => c.logo_path).concat(rev.map(p => ((p.media||[])[0]||{}).path)));
+  renderDash();
+}
+function renderDash(){
+  document.title = 'Planner · ' + AG;
+  const inM = posts.filter(p => (p.date||'').slice(0,7) === month);
+  const c = k => inM.filter(p => stOf(p) === k).length;
+  const [y,m] = month.split('-').map(Number);
+  const rev = posts.filter(p => p.status === 'alteracoes' || p.status === 'nao_aprovado');
+  const byId = Object.fromEntries(clients.map(x => [x.id, x]));
+  app.innerHTML = `<div class="wrap">${topbar()}
+    <section class="head"><div><p class="kick">Painel</p><h1>Os meus clientes</h1></div>
+      <div class="acts"><button class="btn pr" data-a="newClient">+ Novo cliente</button></div></section>
+    ${panel === 'novo' ? `<form class="panel" id="ncF"><h3>Novo cliente</h3><div class="two">
+      <label><span class="lbl">Nome</span><input type="text" id="ncN" required></label>
+      <label><span class="lbl">@ do Instagram (opcional)</span><input type="text" id="ncH"></label></div>
+      <div class="acts"><button class="btn pr">Criar cliente</button><button type="button" class="btn" data-a="closePanel">Cancelar</button></div></form>` : ''}
+    <div class="mon"><button data-a="mPrev" aria-label="Mês anterior">‹</button><div><small>${y}</small><b>${MES[m-1][0].toUpperCase()+MES[m-1].slice(1)}</b></div><button data-a="mNext" aria-label="Mês seguinte">›</button></div>
+    <div class="stats"><div class="stat"><span>Posts totais</span><b>${inM.length}</b></div>${STATS.map(([k,t]) => `<div class="stat"><span>${t}</span><b>${c(k)}</b></div>`).join('')}</div>
+    ${clients.length ? `<div class="cards">${clients.map(cl => {
+      const ps = inM.filter(p => p.client_id === cl.id);
+      const pend = ps.filter(p => stOf(p)==='pendente').length, alt = ps.filter(p => stOf(p)==='alteracoes'||stOf(p)==='nao_aprovado').length, ok = ps.filter(p => ['aprovado','agendado','publicado'].includes(stOf(p))).length;
+      return `<button class="ccard" data-client="${esc(cl.id)}">${logoEl(cl)}<div><b>${esc(cl.name)}</b><small>${cl.handle?'@'+esc(cl.handle):'&nbsp;'}</small></div>
+        <div class="cnts"><span class="badge st-pendente">${ps.length} este mês</span>${pend?`<span class="badge st-alteracoes" style="background:var(--soft);color:var(--ink)">${pend} por aprovar</span>`:''}${alt?`<span class="badge st-alteracoes">${alt} a rever</span>`:''}${ok?`<span class="badge st-aprovado">${ok} aprovados</span>`:''}</div></button>`; }).join('')}</div>`
+      : `<div class="empty"><b>Ainda não tens clientes</b>Carrega em “Novo cliente” para criar o primeiro.</div>`}
+    <h2 class="sec">Alterações pedidas <small class="note">(${rev.length})</small></h2>
+    ${rev.length ? `<div class="rev">${rev.map(p => { const cl = byId[p.client_id]; const cs = comments[p.id]||[]; const last = cs[cs.length-1]; const m0 = (p.media||[])[0];
+      return `<button class="ritem" data-goto="${esc(p.client_id)}" data-post="${esc(p.id)}"><div class="th" ${m0&&src(m0.path)&&!isVid(m0)?`style="background-image:url('${esc(src(m0.path))}')"`:''}></div>
+        <div><div class="k">${esc(cl?cl.name:'Cliente')} · ${esc(dia(p.date))} · ${esc(p.format)}</div><div class="q">${esc(last ? last.body : 'Sem comentário')}</div></div><span class="badge st-${stOf(p)}">${ST[stOf(p)]}</span></button>`; }).join('')}</div>`
+      : `<p class="note">Nada para rever. 🎉</p>`}
+  </div>`;
+  const f = $('#ncF');
+  if (f) { $('#ncN').focus(); f.addEventListener('submit', async e => { e.preventDefault();
+    const name = $('#ncN').value.trim(); if (!name) return;
+    const { data, error } = await sb.from('clients').insert({ name, handle: $('#ncH').value.trim().replace(/^@/,'') || null }).select().single();
+    if (error) { toast(errText(error)); return; }
+    panel = null; toast('Cliente criado'); location.hash = '#c-' + data.id; }); }
+}
+
+/* ---------- página do cliente ---------- */
+async function openClient(id){
+  if (!client || client.id !== id) { month = null; filter = null; panel = null; }
+  const { data: cl, error } = await sb.from('clients').select('*').eq('id', id).maybeSingle();
+  if (error || !cl) { box('Página não encontrada', 'Este cliente não existe ou não tens acesso.', isAdmin ? '<a class="btn" href="#">Voltar ao painel</a>' : '<button class="btn" data-a="out">Sair</button>'); return; }
+  client = cl;
+  await loadClientData();
+  if (!month) { const cur = today().slice(0,7); const ms = [...new Set(posts.map(p => (p.date||'').slice(0,7)))].sort(); month = ms.includes(cur) || !ms.length ? cur : (ms.find(m => m > cur) || ms[ms.length-1]); }
+  renderPlanner();
+  if (pendingOpen) { const p = pendingOpen; pendingOpen = null; if (posts.some(x => x.id === p)) openPost(p); }
+}
+async function loadClientData(){
+  const { data } = await sb.from('posts').select('*').eq('client_id', client.id).order('date');
+  posts = data || [];
+  comments = {};
+  if (posts.length) {
+    const ids = posts.map(p => p.id);
+    for (let i = 0; i < ids.length; i += 150) {
+      const { data: cs } = await sb.from('comments').select('*').in('post_id', ids.slice(i, i+150)).order('created_at');
+      (cs||[]).forEach(c => (comments[c.post_id] = comments[c.post_id] || []).push(c));
+    }
+  }
+  await signUrls([client.logo_path].concat(posts.flatMap(p => (p.media||[]).map(m => m.path))));
+}
+async function reload(){
+  if (!client) return;
+  await loadClientData(); renderPlanner();
+  if (dlg.open && mode === 'view' && openId && document.activeElement?.id !== 'noteTxt') drawPost(true);
+}
+
+function renderPlanner(){
+  document.title = client.name + ' · Planner';
+  const l = posts.filter(p => (p.date||'').slice(0,7) === month);
+  const c = k => l.filter(p => stOf(p) === k).length;
+  const [y,m] = month.split('-').map(Number);
+  const v = filter ? l.filter(p => stOf(p) === filter) : l;
+  let main;
+  if (view === 'calendario') main = calendar(v);
+  else if (!v.length) main = `<div class="empty"><b>${filter?'Nada com este estado neste mês':'Ainda não há publicações neste mês'}</b>${isAdmin?'Carrega em “Nova publicação” para começar.':'Assim que o planeamento estiver pronto, aparece aqui.'}</div>`;
+  else if (view === 'feed') main = '<div class="grid">' + [...v].reverse().map(p => { const m0 = (p.media||[])[0], s = stOf(p);
+      return `<button class="tile" data-id="${esc(p.id)}" aria-label="${esc(p.format)} ${esc(dia(p.date))}, ${ST[s]}">${m0?mediaEl(m0):`<div class="ph">${esc(p.format)}<small>sem imagem</small></div>`}<span class="d">${esc(dia(p.date))}</span>${ICON[p.format]||''}<span class="badge st-${s}">${ST[s]}</span></button>`; }).join('') + '</div>';
+  else main = '<div class="list">' + v.map(p => { const m0 = (p.media||[])[0], s = stOf(p);
+      return `<button class="row" data-id="${esc(p.id)}"><div class="th">${m0?mediaEl(m0):''}</div><div><div class="k">${esc(dia(p.date))} · ${esc(p.network)} · ${esc(p.format)}</div><div class="cap">${esc(p.caption||'Sem legenda')}</div></div><span class="badge st-${s}">${ST[s]}</span></button>`; }).join('') + '</div>';
+
+  app.innerHTML = `<div class="wrap">${topbar()}
+    ${isAdmin ? '<a class="back" href="#">← Os meus clientes</a>' : ''}
+    <section class="head"><div class="hl">${logoEl(client)}<div><p class="kick">Cliente${client.handle?' · @'+esc(client.handle):''}</p><h1>${esc(client.name)}</h1></div></div>
+      ${isAdmin ? `<div class="acts"><button class="btn" data-a="pEdit">Editar cliente</button><button class="btn" data-a="pAcc">Acessos</button><button class="btn pr" data-a="newPost">+ Nova publicação</button></div>` : ''}</section>
+    <div id="panel">${panelHtml()}</div>
+    <div class="mon"><button data-a="mPrev" aria-label="Mês anterior">‹</button><div><small>${y}</small><b>${MES[m-1][0].toUpperCase()+MES[m-1].slice(1)}</b></div><button data-a="mNext" aria-label="Mês seguinte">›</button></div>
+    <div class="stats"><button class="stat" data-f="" aria-pressed="${!filter}"><span>Total</span><b>${l.length}</b></button>${STATS.map(([k,t]) => `<button class="stat" data-f="${k}" aria-pressed="${filter===k}"><span>${t}</span><b>${c(k)}</b></button>`).join('')}</div>
+    <div class="vbar"><div class="seg">${[['calendario','Calendário'],['lista','Lista'],['feed','Feed']].map(([k,t]) => `<button data-v="${k}" aria-pressed="${view===k}">${t}</button>`).join('')}</div>
+      <div class="flt">${filter?`A mostrar: ${ST[filter]} <button data-f="">Ver todos</button>`:''}</div></div>
+    <main>${main}</main></div>`;
+  bindPanel();
+}
+function calendar(v){
+  const [y,m] = month.split('-').map(Number); const off = (new Date(y,m-1,1).getDay()+6)%7; const dim = new Date(y,m,0).getDate();
+  const cells = Math.ceil((off+dim)/7)*7, td = today(); let h = '';
+  for (let i = 0; i < cells; i++) { const dn = i-off+1;
+    if (dn < 1 || dn > dim) { h += '<div class="day out"></div>'; continue; }
+    const ds = month+'-'+pad(dn); const ps = v.filter(p => p.date === ds);
+    h += `<div class="day${ds===td?' td':''}"><span class="n">${pad(dn)}</span>${ps.map(p => `<button class="chip st-${stOf(p)}" data-id="${esc(p.id)}" title="${esc(p.format)} · ${ST[stOf(p)]}"><i></i>${esc(p.format)}</button>`).join('')}</div>`; }
+  return `<div class="cal"><div class="wd">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d => `<div>${d}</div>`).join('')}</div><div class="days">${h}</div></div>`;
+}
+
+/* painéis da equipa: editar cliente e acessos */
+function panelHtml(){
+  if (!isAdmin || !panel) return '';
+  if (panel === 'edit') return `<form class="panel" id="peF"><h3>Editar cliente</h3><div class="two">
+      <label><span class="lbl">Nome</span><input type="text" id="peN" value="${esc(client.name)}" required></label>
+      <label><span class="lbl">@ do Instagram</span><input type="text" id="peH" value="${esc(client.handle||'')}"></label></div>
+      <label><span class="lbl">Logótipo (opcional)</span><input type="file" id="peL" accept="image/*"></label>
+      <div class="acts"><button class="btn pr">Guardar</button><button type="button" class="btn" data-a="closePanel">Cancelar</button><button type="button" class="btn dg" data-a="delClient">${delArm?'Confirmar: apagar cliente e todas as publicações':'Apagar cliente'}</button></div></form>`;
+  return `<div class="panel"><h3>Acessos de ${esc(client.name)}</h3>
+    <p class="note">Quem estiver aqui entra no site com o seu email e palavra-passe e vai direto para esta página. Não vê os outros clientes.</p>
+    <div>${accesses.length ? accesses.map(a => `<div class="acc"><div>${esc(a.full_name||a.email)}<br><small>${esc(a.email)}</small></div><button class="btn sm dg" data-unlink="${esc(a.id)}">Remover acesso</button></div>`).join('') : '<p class="note">Ainda ninguém tem acesso a esta página.</p>'}</div>
+    <form id="acF" class="three" novalidate>
+      <label><span class="lbl">Nome (opcional)</span><input type="text" id="acN"></label>
+      <label><span class="lbl">Email do cliente</span><input type="email" id="acE" autocomplete="off"></label>
+      <label><span class="lbl">Palavra-passe (mín. 6)</span><input type="text" id="acP" autocomplete="off"></label>
+      <button class="btn pr">Criar acesso</button></form>
+    <p class="note">Depois envia ao cliente o link do site, o email e a palavra-passe. Ele pode mudá-la em “Palavra-passe”.</p>
+    <div class="acts"><button class="btn" data-a="closePanel">Fechar</button></div></div>`;
+}
+async function loadAccesses(){
+  const { data } = await sb.from('profiles').select('id,email,full_name').eq('client_id', client.id).order('email');
+  accesses = data || [];
+}
+function bindPanel(){
+  const pe = $('#peF');
+  if (pe) pe.addEventListener('submit', async e => { e.preventDefault();
+    const row = { name: $('#peN').value.trim(), handle: $('#peH').value.trim().replace(/^@/,'') || null };
+    if (!row.name) return;
+    const f = $('#peL').files[0];
+    try {
+      if (f) { const path = `${client.id}/logo-${uuid()}.${(f.name.split('.').pop()||'png').toLowerCase()}`;
+        const { error } = await sb.storage.from('media').upload(path, f, { contentType: f.type }); if (error) throw error; row.logo_path = path; }
+      const { error } = await sb.from('clients').update(row).eq('id', client.id); if (error) throw error;
+      Object.assign(client, row); panel = null; delArm = false; await signUrls([client.logo_path]); renderPlanner(); toast('Cliente guardado');
+    } catch (err) { toast(errText(err)); } });
+  const ac = $('#acF');
+  if (ac) ac.addEventListener('submit', async e => { e.preventDefault(); createAccess(); });
+}
+async function createAccess(){
+  const email = $('#acE').value.trim().toLowerCase(), password = $('#acP').value, full_name = $('#acN').value.trim() || null;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Escreve um email válido.'); return; }
+  if (busy) return; busy = true;
+  try {
+    const { data: ex } = await sb.from('profiles').select('id,role').eq('email', email).maybeSingle();
+    let uid = ex && ex.id;
+    if (ex && ex.role === 'admin') { toast('Esse email é de uma conta da equipa.'); return; }
+    if (!uid) {
+      if (password.length < 6) { toast('A palavra-passe precisa de pelo menos 6 caracteres.'); return; }
+      const tmp = supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'planner-tmp' } });
+      const { data, error } = await tmp.auth.signUp({ email, password });
+      if (error) { toast(/registered|exists/i.test(error.message) ? 'Este email já tem conta.' : errText(error)); return; }
+      uid = data.user && data.user.id;
+      if (!uid) { toast('Não foi possível criar a conta.'); return; }
+      if (!data.session) toast('Conta criada. O cliente tem de confirmar o email antes de entrar.');
+      for (let i = 0; i < 5; i++) { const { data: pr } = await sb.from('profiles').select('id').eq('id', uid).maybeSingle(); if (pr) break; await new Promise(r => setTimeout(r, 400)); }
+    } else if (password) toast('Este email já tinha conta: fica com a palavra-passe que já tinha.');
+    const { error } = await sb.from('profiles').update({ client_id: client.id, role: 'client', ...(full_name ? { full_name } : {}) }).eq('id', uid);
+    if (error) { toast(errText(error)); return; }
+    await loadAccesses(); $('#panel').innerHTML = panelHtml(); bindPanel(); toast('Acesso criado para ' + email);
+  } finally { busy = false; }
+}
+
+/* ---------- janela da publicação ---------- */
+function cur(){ return posts.find(p => p.id === openId); }
+function openPost(id){ openId = id; mode = 'view'; delArm = false; dlg.classList.remove('small'); drawPost(); if (!dlg.open) dlg.showModal(); }
+function drawPost(keep){
+  const p = mode === 'new' ? draft : cur();
+  if (!p) { dlg.open && dlg.close(); return; }
+  const keepTxt = keep ? ($('#noteTxt')?.value || '') : '';
+  const md = mode === 'view' ? (p.media||[]) : draft.media;
+  const car = md.length ? md.map(m => isVid(m) ? `<video src="${esc(src(m.path))}" controls playsinline preload="metadata"></video>` : `<img src="${esc(src(m.path))}" alt="">`).join('') : `<div class="ph">${esc(p.format||'Feed')}<small>sem imagem</small></div>`;
+  const left = `<div class="media"><div class="car" id="car">${car}</div>${md.length>1?`<button class="nav p" data-nav="-1" aria-label="Anterior">‹</button><button class="nav n" data-nav="1" aria-label="Seguinte">›</button><span class="cnt" id="cnt">1/${md.length}</span>`:''}</div>`;
+  let body, title;
+  if (mode === 'view') {
+    const s = stOf(p); title = `${esc(dia(p.date))} · ${esc(p.network)} · ${esc(p.format)}`;
+    const cs = comments[p.id] || [];
+    body = `<div class="box"><span class="lbl">${esc(long(p.date))}</span><span class="badge st-${s}">${ST[s]}</span></div>
+      <div class="box"><span class="lbl">Legenda</span><p class="capt">${esc(p.caption||'Sem legenda.')}</p>${p.caption?'<button class="btn sm" data-a="copy" style="margin-top:10px">Copiar legenda</button>':''}</div>
+      <div class="box"><span class="lbl">Estado do post</span>
+        <div class="sbtn"><button class="st-aprovado" data-s="aprovado" aria-pressed="${s==='aprovado'}">✓ Aprovo</button><button class="st-alteracoes" data-s="alteracoes" aria-pressed="${s==='alteracoes'}">⚠ Alterações</button><button class="st-nao_aprovado" data-s="nao_aprovado" aria-pressed="${s==='nao_aprovado'}">✕ Não aprovo</button></div>
+        ${isAdmin?`<div class="sbtn team"><button class="b-ag" data-s="agendado">✓ Agendado</button><button class="b-pub" data-s="publicado">✓ Marcar como publicado</button></div><div class="tn">Só a equipa vê estes dois botões</div>`:''}</div>
+      <div class="box"><span class="lbl">A nossa conversa</span><div class="conv">${cs.length ? cs.map(c => {
+          if (c.kind === 'estado') return `<div class="msg sys">${c.author_role==='admin'?esc(AG):esc(client.name)} mudou o estado para ${esc(ST[c.to_status]||c.to_status)} · ${esc(when(c.created_at))}</div>`;
+          const mine = c.author_id === me.id; const who = c.author_role === 'admin' ? AG + ' · Equipa' : client.name + ' · Cliente';
+          return `<div class="msg${mine?' mine':''}"><div class="w">${esc(who)} · ${esc(when(c.created_at))}</div><div class="capt">${esc(c.body)}</div></div>`; }).join('') : '<p class="note">Ainda sem mensagens. Escreve aqui o que achas desta publicação.</p>'}</div>
+        <div class="send"><textarea id="noteTxt" placeholder="Escreve um comentário…">${esc(keepTxt)}</textarea><button class="btn pr" data-a="send">Enviar</button></div></div>
+      ${isAdmin?`<div class="acts"><button class="btn" data-a="edit">Editar publicação</button>${s!=='pendente'?'<button class="btn" data-s="pendente">Voltar a pendente</button>':''}<button class="btn dg" data-a="delPost">${delArm?'Confirmar: eliminar':'Eliminar'}</button></div>`:''}`;
+  } else {
+    title = mode === 'new' ? 'Nova publicação' : 'Editar publicação';
+    body = `<div class="two"><label><span class="lbl">Data</span><input type="date" id="fDate" value="${esc(draft.date)}"></label>
+        <label><span class="lbl">Formato</span><select id="fFmt">${FMT.map(f => `<option ${f===draft.format?'selected':''}>${f}</option>`).join('')}</select></label></div>
+      <label><span class="lbl">Rede</span><select id="fNet">${NET.map(f => `<option ${f===draft.network?'selected':''}>${f}</option>`).join('')}</select></label>
+      <label><span class="lbl">Legenda</span><textarea id="fCap" style="min-height:180px">${esc(draft.caption)}</textarea></label>
+      <div><span class="lbl">Imagens ou vídeo (pela ordem do carrossel)</span><div class="thumbs">${draft.media.map((m,i) => `<div>${mediaEl(m)}<button data-rm="${i}" aria-label="Remover">✕</button></div>`).join('')}</div>
+        <input type="file" id="fUp" accept="image/*,video/*" multiple style="margin-top:10px"><p class="note" id="upMsg"></p></div>
+      <div class="acts"><button class="btn pr" data-a="save">${mode==='new'?'Adicionar ao planeamento':'Guardar alterações'}</button><button class="btn" data-a="cancel">Cancelar</button></div>`;
+  }
+  $('#dlb').innerHTML = left + `<div class="side"><div class="sh"><b>${title}</b><button class="x" data-a="close" aria-label="Fechar">×</button></div><div class="sb">${body}</div></div>`;
+}
+function syncDraft(){ if (!draft || mode === 'view') return; const g = id => $(id);
+  if (g('#fDate')) draft.date = g('#fDate').value; if (g('#fFmt')) draft.format = g('#fFmt').value; if (g('#fNet')) draft.network = g('#fNet').value; if (g('#fCap')) draft.caption = g('#fCap').value; }
+
+async function setStatus(s){
+  const p = cur(); if (!p || busy) return;
+  const t = ($('#noteTxt')?.value || '').trim();
+  if ((s === 'alteracoes' || s === 'nao_aprovado') && !t && !isAdmin) { toast('Escreve primeiro, na conversa, o que queres mudar.'); $('#noteTxt')?.focus(); return; }
+  busy = true;
+  const { error } = await sb.rpc('set_status', { p_post: p.id, p_status: s, p_msg: t || null });
+  busy = false;
+  if (error) { toast(errText(error)); return; }
+  if ($('#noteTxt')) $('#noteTxt').value = '';
+  toast(s === 'aprovado' ? 'Publicação aprovada ✓' : 'Estado: ' + ST[s]);
+  await reload(); drawPost();
+}
+async function sendNote(){
+  const p = cur(); const t = ($('#noteTxt')?.value || '').trim(); if (!p || !t || busy) return;
+  busy = true; const { error } = await sb.from('comments').insert({ post_id: p.id, kind: 'msg', body: t }); busy = false;
+  if (error) { toast(errText(error)); return; }
+  $('#noteTxt').value = ''; toast('Mensagem enviada'); await reload(); drawPost();
+}
+async function savePost(){
+  syncDraft(); if (!draft.date) { toast('Escolhe a data.'); return; } if (busy) return; busy = true;
+  try {
+    const row = { client_id: client.id, date: draft.date, format: draft.format, network: draft.network, caption: draft.caption, media: draft.media, updated_at: new Date().toISOString() };
+    let id = draft.id, nova = false;
+    if (mode === 'new') { const { data, error } = await sb.from('posts').insert(row).select().single(); if (error) throw error; id = data.id; }
+    else { const old = cur(); const { error } = await sb.from('posts').update(row).eq('id', id); if (error) throw error;
+      if (old && (old.status === 'alteracoes' || old.status === 'nao_aprovado')) { nova = true; await sb.rpc('set_status', { p_post: id, p_status: 'pendente', p_msg: 'Nova versão pronta para aprovação.' }); } }
+    month = draft.date.slice(0,7); openId = id; mode = 'view'; draft = null;
+    await reload(); drawPost(); toast(nova ? 'Nova versão enviada para aprovação' : 'Guardado');
+  } catch (err) { toast(errText(err)); } finally { busy = false; }
+}
+async function deletePost(){
+  const p = cur(); if (!p) return;
+  const { error } = await sb.from('posts').delete().eq('id', p.id);
+  if (error) { toast(errText(error)); return; }
+  const paths = (p.media||[]).map(m => m.path).filter(Boolean); if (paths.length) sb.storage.from('media').remove(paths);
+  dlg.close(); toast('Publicação eliminada'); reload();
+}
+async function upload(files){
+  syncDraft(); const msg = $('#upMsg');
+  for (const [i,f] of files.entries()) {
+    msg.textContent = `A carregar ${i+1} de ${files.length}…`;
+    const path = `${client.id}/${uuid()}.${(f.name.split('.').pop()||'jpg').toLowerCase()}`;
+    const { error } = await sb.storage.from('media').upload(path, f, { contentType: f.type });
+    if (error) { toast('Falhou: ' + f.name); continue; }
+    draft.media.push({ path, type: f.type });
+  }
+  await signUrls(draft.media.map(m => m.path)); drawPost();
+}
+function drawPw(){
+  dlg.classList.add('small'); openId = null; mode = 'pw';
+  $('#dlb').innerHTML = `<div class="side"><div class="sh"><b>Alterar palavra-passe</b><button class="x" data-a="close" aria-label="Fechar">×</button></div>
+    <form class="sb" id="pwF"><label><span class="lbl">Nova palavra-passe</span><input type="password" id="pw1" autocomplete="new-password"></label>
+    <label><span class="lbl">Repetir</span><input type="password" id="pw2" autocomplete="new-password"></label><p class="err" id="pwM"></p><button class="btn esp">Guardar</button></form></div>`;
+  dlg.showModal();
+  $('#pwF').addEventListener('submit', async e => { e.preventDefault(); const a = $('#pw1').value, b = $('#pw2').value;
+    if (a.length < 6) { $('#pwM').textContent = 'Pelo menos 6 caracteres.'; return; } if (a !== b) { $('#pwM').textContent = 'As duas não são iguais.'; return; }
+    const { error } = await sb.auth.updateUser({ password: a }); if (error) { $('#pwM').textContent = errText(error); return; }
+    dlg.close(); toast('Palavra-passe alterada'); });
+}
+
+/* ---------- cliques ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,a[data-a]'); if (!t) return;
+  const d = t.dataset;
+  if (d.f !== undefined) { filter = d.f || null; renderPlanner(); return; }
+  if (d.v) { view = d.v; renderPlanner(); return; }
+  if (d.client) { location.hash = '#c-' + d.client; return; }
+  if (d.goto) { pendingOpen = d.post; if (location.hash === '#c-' + d.goto) route(); else location.hash = '#c-' + d.goto; return; }
+  if (d.id && !t.closest('dialog')) { openPost(d.id); return; }
+  if (d.s) { setStatus(d.s); return; }
+  if (d.nav) { const c = $('#car'); c.scrollBy({ left: c.clientWidth * Number(d.nav), behavior: 'smooth' }); return; }
+  if (d.rm) { syncDraft(); draft.media.splice(Number(d.rm), 1); drawPost(); return; }
+  if (d.unlink) { const { error } = await sb.from('profiles').update({ client_id: null }).eq('id', d.unlink); if (error) { toast(errText(error)); return; } await loadAccesses(); $('#panel').innerHTML = panelHtml(); bindPanel(); toast('Acesso removido'); return; }
+  switch (d.a) {
+    case 'out': window.onhashchange = null; client = null; await sb.auth.signOut(); history.replaceState(null, '', location.pathname); showLogin(); break;
+    case 'forgot': { const email = $('#lE').value.trim(); if (!email) { $('#lMsg').textContent = 'Escreve primeiro o teu email em cima.'; break; }
+      await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      $('#lMsg').style.color = 'var(--ok)'; $('#lMsg').textContent = 'Se o email tiver conta, vais receber um link para criar uma nova palavra-passe.'; break; }
+    case 'pw': drawPw(); break;
+    case 'mPrev': month = shiftM(month, -1); client ? renderPlanner() : renderDash(); break;
+    case 'mNext': month = shiftM(month, 1); client ? renderPlanner() : renderDash(); break;
+    case 'newClient': panel = 'novo'; renderDash(); break;
+    case 'closePanel': panel = null; delArm = false; client ? renderPlanner() : renderDash(); break;
+    case 'pEdit': panel = 'edit'; delArm = false; renderPlanner(); break;
+    case 'pAcc': panel = 'acc'; await loadAccesses(); renderPlanner(); break;
+    case 'delClient': if (!delArm) { delArm = true; $('#panel').innerHTML = panelHtml(); bindPanel(); break; }
+      { const { error } = await sb.from('clients').delete().eq('id', client.id); if (error) { toast(errText(error)); break; } delArm = false; panel = null; client = null; toast('Cliente apagado'); location.hash = ''; dashboard(); } break;
+    case 'newPost': draft = { id: null, date: month === today().slice(0,7) ? today() : month + '-01', format: 'Feed', network: 'Instagram', caption: '', media: [] }; openId = null; mode = 'new'; dlg.classList.remove('small'); drawPost(); dlg.showModal(); break;
+    case 'close': dlg.close(); break;
+    case 'send': sendNote(); break;
+    case 'copy': try { await navigator.clipboard.writeText(cur()?.caption || ''); toast('Legenda copiada'); } catch (err) { toast('Não foi possível copiar'); } break;
+    case 'edit': { const p = cur(); draft = { ...p, media: [...(p.media||[])] }; mode = 'edit'; drawPost(); break; }
+    case 'cancel': if (mode === 'new') dlg.close(); else { mode = 'view'; draft = null; drawPost(); } break;
+    case 'save': savePost(); break;
+    case 'delPost': if (!delArm) { delArm = true; drawPost(); } else deletePost(); break;
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'fUp' && e.target.files.length) upload([...e.target.files]); });
+document.addEventListener('scroll', e => { const c = e.target; if (c.id !== 'car') return; const n = $('#cnt'); if (n) n.textContent = (Math.round(c.scrollLeft / c.clientWidth) + 1) + '/' + c.children.length; }, true);
+document.addEventListener('keydown', e => { if (!dlg.open || mode !== 'view' || /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return; const c = $('#car'); if (!c) return;
+  if (e.key === 'ArrowRight') c.scrollBy({ left: c.clientWidth, behavior: 'smooth' }); if (e.key === 'ArrowLeft') c.scrollBy({ left: -c.clientWidth, behavior: 'smooth' }); });
+dlg.addEventListener('close', () => { openId = null; mode = 'view'; draft = null; delArm = false; dlg.classList.remove('small'); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && client && me && !(dlg.open && mode !== 'view')) reload(); });
+
+boot();
+})();
+
+</script>
+</body>
+</html>
