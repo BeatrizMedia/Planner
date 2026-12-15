@@ -178,6 +178,30 @@ textarea{min-height:80px;resize:vertical}
 @media(max-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:22px}.grid{gap:2px}.tile .badge{font-size:0;padding:4px;gap:0}.sbtn button{font-size:13px}.two,.three{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* Sub-pastas do cliente e relatório mensal */
+.folders{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.folders button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;min-height:56px;font-weight:600;font-size:16px;text-align:start}
+.folders button span{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--mut);display:grid;place-items:center;font-size:14px;flex:none}
+.folders button[aria-pressed=true]{background:var(--esp);border-color:var(--esp);color:#fff}
+.folders button[aria-pressed=true] span{background:var(--acc);color:#fff}
+.rep{display:grid;gap:12px}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.rhead h2{margin:0;font-size:28px;font-weight:600;line-height:1.1}
+.rhead .acts{align-items:center}
+.rstats{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.stat small{display:block;font-size:13px;font-weight:600;margin-top:2px}
+.stat small.up{color:var(--ok)}.stat small.down{color:var(--no)}
+.tops,.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:520px}
+.pick{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));max-width:none}
+.pick .tile{border-radius:10px;opacity:.55}
+.pick .tile[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--acc)}
+.tops .tile{border-radius:10px}
+.files{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.files img{width:110px;border-radius:10px;display:block;border:1px solid var(--line)}
+.fdoc{display:grid;place-items:center;height:100%;font-size:12px;padding:4px;text-align:center;color:var(--mut);overflow:hidden}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.rstats,.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -230,6 +254,11 @@ const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toStrin
 let sb = null, me = null, prof = null, isAdmin = false, recovering = false;
 let clients = [], client = null, posts = [], comments = {}, urls = {}, accesses = [];
 let month = null, view = 'calendario', filter = null, panel = null, pendingOpen = null;
+let section = 'planner', reports = [], repEdit = null, dashReps = [];
+const METRICS = [['seguidores','Seguidores (fim do mês)'],['novos_seguidores','Novos seguidores'],['alcance','Contas alcançadas'],['visualizacoes','Visualizações'],['interacoes','Interações'],['visitas_perfil','Visitas ao perfil'],['cliques_link','Cliques no link'],['publicacoes','Publicações feitas']];
+const mLabel = k => { const [y,m] = k.split('-').map(Number); return MES[m-1][0].toUpperCase()+MES[m-1].slice(1) + ' ' + y; };
+const fmtN = v => Number(v).toLocaleString('pt-PT');
+const parseN = s => { s = String(s||'').trim().replace(/\s|\./g,'').replace(',','.'); if (!s) return null; const n = Number(s); return isFinite(n) ? n : null; };
 let openId = null, mode = 'view', draft = null, busy = false, delArm = false;
 const app = $('#app'), dlg = $('#dlg');
 
@@ -343,6 +372,7 @@ async function dashboard(){
   await loadClients();
   const { data } = await sb.from('posts').select('id,client_id,date,status,format,media,caption').order('date');
   posts = data || [];
+  { const { data: rs } = await sb.from('reports').select('client_id,month,published'); dashReps = rs || []; }
   const rev = posts.filter(p => p.status === 'alteracoes' || p.status === 'nao_aprovado');
   comments = {};
   if (rev.length) {
@@ -372,7 +402,7 @@ function renderDash(){
       const ps = inM.filter(p => p.client_id === cl.id);
       const pend = ps.filter(p => stOf(p)==='pendente').length, alt = ps.filter(p => stOf(p)==='alteracoes'||stOf(p)==='nao_aprovado').length, ok = ps.filter(p => ['aprovado','agendado','publicado'].includes(stOf(p))).length;
       return `<button class="ccard" data-client="${esc(cl.id)}">${logoEl(cl)}<div><b>${esc(cl.name)}</b><small>${cl.handle?'@'+esc(cl.handle):'&nbsp;'}</small></div>
-        <div class="cnts"><span class="badge st-pendente">${ps.length} este mês</span>${pend?`<span class="badge st-alteracoes" style="background:var(--soft);color:var(--ink)">${pend} por aprovar</span>`:''}${alt?`<span class="badge st-alteracoes">${alt} a rever</span>`:''}${ok?`<span class="badge st-aprovado">${ok} aprovados</span>`:''}</div></button>`; }).join('')}</div>`
+        <div class="cnts"><span class="badge st-pendente">${ps.length} este mês</span>${pend?`<span class="badge st-alteracoes" style="background:var(--soft);color:var(--ink)">${pend} por aprovar</span>`:''}${alt?`<span class="badge st-alteracoes">${alt} a rever</span>`:''}${ok?`<span class="badge st-aprovado">${ok} aprovados</span>`:''}${(() => { const r = dashReps.find(x => x.client_id === cl.id && x.month === month); return r ? (r.published ? '<span class="badge st-agendado">Relatório enviado</span>' : '<span class="badge st-pendente">Relatório em rascunho</span>') : ''; })()}</div></button>`; }).join('')}</div>`
       : `<div class="empty"><b>Ainda não tens clientes</b>Carrega em “Novo cliente” para criar o primeiro.</div>`}
     <h2 class="sec">Alterações pedidas <small class="note">(${rev.length})</small></h2>
     ${rev.length ? `<div class="rev">${rev.map(p => { const cl = byId[p.client_id]; const cs = comments[p.id]||[]; const last = cs[cs.length-1]; const m0 = (p.media||[])[0];
@@ -390,7 +420,7 @@ function renderDash(){
 
 /* ---------- página do cliente ---------- */
 async function openClient(id){
-  if (!client || client.id !== id) { month = null; filter = null; panel = null; }
+  if (!client || client.id !== id) { month = null; filter = null; panel = null; section = 'planner'; repEdit = null; }
   const { data: cl, error } = await sb.from('clients').select('*').eq('id', id).maybeSingle();
   if (error || !cl) { box('Página não encontrada', 'Este cliente não existe ou não tens acesso.', isAdmin ? '<a class="btn" href="#">Voltar ao painel</a>' : '<button class="btn" data-a="out">Sair</button>'); return; }
   client = cl;
@@ -410,11 +440,12 @@ async function loadClientData(){
       (cs||[]).forEach(c => (comments[c.post_id] = comments[c.post_id] || []).push(c));
     }
   }
-  await signUrls([client.logo_path].concat(posts.flatMap(p => (p.media||[]).map(m => m.path))));
+  { const { data: rs } = await sb.from('reports').select('*').eq('client_id', client.id); reports = rs || []; }
+  await signUrls([client.logo_path].concat(posts.flatMap(p => (p.media||[]).map(m => m.path)), reports.flatMap(r => (r.files||[]).map(f => f.path))));
 }
 async function reload(){
   if (!client) return;
-  await loadClientData(); renderPlanner();
+  syncRep(); await loadClientData(); renderPlanner();
   if (dlg.open && mode === 'view' && openId && document.activeElement?.id !== 'noteTxt') drawPost(true);
 }
 
@@ -435,13 +466,14 @@ function renderPlanner(){
   app.innerHTML = `<div class="wrap">${topbar()}
     ${isAdmin ? '<a class="back" href="#">← Os meus clientes</a>' : ''}
     <section class="head"><div class="hl">${logoEl(client)}<div><p class="kick">Cliente${client.handle?' · @'+esc(client.handle):''}</p><h1>${esc(client.name)}</h1></div></div>
-      ${isAdmin ? `<div class="acts"><button class="btn" data-a="pEdit">Editar cliente</button><button class="btn" data-a="pAcc">Acessos</button><button class="btn pr" data-a="newPost">+ Nova publicação</button></div>` : ''}</section>
+      ${isAdmin ? `<div class="acts"><button class="btn" data-a="pEdit">Editar cliente</button><button class="btn" data-a="pAcc">Acessos</button>${section==='planner'?'<button class="btn pr" data-a="newPost">+ Nova publicação</button>':''}</div>` : ''}</section>
     <div id="panel">${panelHtml()}</div>
+    <div class="folders"><button data-sec="planner" aria-pressed="${section==='planner'}"><span>1</span>Planner mensal</button><button data-sec="relatorio" aria-pressed="${section==='relatorio'}"><span>2</span>Relatório mensal</button></div>
     <div class="mon"><button data-a="mPrev" aria-label="Mês anterior">‹</button><div><small>${y}</small><b>${MES[m-1][0].toUpperCase()+MES[m-1].slice(1)}</b></div><button data-a="mNext" aria-label="Mês seguinte">›</button></div>
-    <div class="stats"><button class="stat" data-f="" aria-pressed="${!filter}"><span>Total</span><b>${l.length}</b></button>${STATS.map(([k,t]) => `<button class="stat" data-f="${k}" aria-pressed="${filter===k}"><span>${t}</span><b>${c(k)}</b></button>`).join('')}</div>
+    ${section === 'relatorio' ? reportHtml() + '</div>' : `<div class="stats"><button class="stat" data-f="" aria-pressed="${!filter}"><span>Total</span><b>${l.length}</b></button>${STATS.map(([k,t]) => `<button class="stat" data-f="${k}" aria-pressed="${filter===k}"><span>${t}</span><b>${c(k)}</b></button>`).join('')}</div>
     <div class="vbar"><div class="seg">${[['calendario','Calendário'],['lista','Lista'],['feed','Feed']].map(([k,t]) => `<button data-v="${k}" aria-pressed="${view===k}">${t}</button>`).join('')}</div>
       <div class="flt">${filter?`A mostrar: ${ST[filter]} <button data-f="">Ver todos</button>`:''}</div></div>
-    <main>${main}</main></div>`;
+    <main>${main}</main></div>`}`;
   bindPanel();
 }
 function calendar(v){
@@ -452,6 +484,69 @@ function calendar(v){
     const ds = month+'-'+pad(dn); const ps = v.filter(p => p.date === ds);
     h += `<div class="day${ds===td?' td':''}"><span class="n">${pad(dn)}</span>${ps.map(p => `<button class="chip st-${stOf(p)}" data-id="${esc(p.id)}" title="${esc(p.format)} · ${ST[stOf(p)]}"><i></i>${esc(p.format)}</button>`).join('')}</div>`; }
   return `<div class="cal"><div class="wd">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d => `<div>${d}</div>`).join('')}</div><div class="days">${h}</div></div>`;
+}
+
+/* ---------- relatório mensal ---------- */
+const repFor = k => reports.find(r => r.month === k);
+const canSee = r => r && (isAdmin || r.published);
+function reportHtml(){
+  if (repEdit && repEdit.month === month) return repForm();
+  const r = repFor(month), mn = mLabel(month);
+  if (!canSee(r)) return `<div class="empty"><b>${isAdmin ? 'Ainda não há relatório de ' + mn : 'O relatório de ' + mn + ' ainda não está disponível'}</b>${isAdmin ? `Junta os números do mês, um resumo e os próximos passos.<div style="margin-top:14px"><button class="btn pr" data-a="repNew">Criar relatório de ${mn}</button></div>` : 'Assim que estiver pronto, aparece aqui.'}</div>`;
+  const pk = shiftM(month, -1), prev = canSee(repFor(pk)) ? repFor(pk) : null;
+  const met = r.metrics || {};
+  const tiles = METRICS.filter(([k]) => met[k] !== null && met[k] !== undefined && met[k] !== '').map(([k, l]) => {
+    const v = Number(met[k]), p = prev && prev.metrics ? Number(prev.metrics[k]) : NaN; let ch = '';
+    if (isFinite(p) && p > 0 && isFinite(v)) { const d = (v - p) / p * 100; ch = `<small class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)}% vs ${MES[Number(pk.slice(5)) - 1]}</small>`; }
+    return `<div class="stat"><span>${l}</span><b>${fmtN(v)}</b>${ch}</div>`; }).join('');
+  const tops = (r.top_posts || []).map(id => posts.find(p => p.id === id)).filter(Boolean);
+  const files = r.files || [];
+  const txt = (t, b) => b ? `<div class="box"><span class="lbl">${t}</span><p class="capt">${esc(b)}</p></div>` : '';
+  return `<div class="rep">
+    <div class="rhead"><div><p class="kick">Relatório mensal · ${esc(r.network || 'Instagram')}</p><h2>${mn}</h2></div>
+      ${isAdmin ? `<div class="acts">${r.published ? '<span class="badge st-agendado">O cliente já vê</span>' : '<span class="badge st-pendente">Rascunho: o cliente ainda não vê</span>'}<button class="btn sm" data-a="repEdit">Editar</button></div>` : ''}</div>
+    ${tiles ? `<div class="stats rstats">${tiles}</div>` : ''}
+    ${txt('Resumo do mês', r.summary)}${txt('O que correu melhor', r.highlights)}${txt('Próximos passos', r.next_steps)}
+    ${tops.length ? `<div class="box"><span class="lbl">Melhores publicações</span><div class="tops">${tops.map(p => { const m0 = (p.media||[])[0]; return `<button class="tile" data-id="${esc(p.id)}">${m0 ? mediaEl(m0) : `<div class="ph">${esc(p.format)}</div>`}<span class="d">${esc(dia(p.date))}</span>${ICON[p.format]||''}</button>`; }).join('')}</div></div>` : ''}
+    ${files.length ? `<div class="box"><span class="lbl">Anexos</span><div class="files">${files.map(f => (f.type||'').startsWith('image') ? `<a href="${esc(src(f.path))}" target="_blank" rel="noopener"><img src="${esc(src(f.path))}" alt=""></a>` : `<a class="btn sm" href="${esc(src(f.path))}" target="_blank" rel="noopener">Abrir ${esc(f.name || 'ficheiro')}</a>`).join('')}</div></div>` : ''}
+  </div>`;
+}
+function repForm(){
+  const d = repEdit, mp = posts.filter(p => (p.date||'').slice(0,7) === month);
+  return `<form class="panel" id="repF" novalidate><h3>Relatório de ${mLabel(month)}</h3>
+    <label><span class="lbl">Rede</span><select id="rNet">${NET.map(n => `<option ${n === d.network ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <p class="note">Preenche só os números que tens. Os que ficarem vazios não aparecem ao cliente.</p>
+    <div class="mgrid">${METRICS.map(([k, l]) => `<label><span class="lbl">${l}</span><input type="text" inputmode="numeric" data-met="${k}" value="${esc(d.metrics[k] ?? '')}"></label>`).join('')}</div>
+    <label><span class="lbl">Resumo do mês</span><textarea id="rSum" placeholder="Como correu o mês, de forma simples.">${esc(d.summary)}</textarea></label>
+    <label><span class="lbl">O que correu melhor</span><textarea id="rHi" placeholder="Ex.: os reels de bastidores tiveram o dobro do alcance.">${esc(d.highlights)}</textarea></label>
+    <label><span class="lbl">Próximos passos</span><textarea id="rNext" placeholder="O que vamos fazer no próximo mês.">${esc(d.next_steps)}</textarea></label>
+    <div><span class="lbl">Melhores publicações do mês (toca para escolher)</span>${mp.length ? `<div class="pick">${mp.map(p => { const m0 = (p.media||[])[0]; return `<button type="button" class="tile" data-pick="${esc(p.id)}" aria-pressed="${d.top_posts.includes(p.id)}">${m0 ? mediaEl(m0) : `<div class="ph">${esc(p.format)}</div>`}<span class="d">${esc(dia(p.date))}</span></button>`; }).join('')}</div>` : '<p class="note">Não há publicações neste mês no planner.</p>'}</div>
+    <div><span class="lbl">Anexos (capturas das estatísticas ou PDF)</span><div class="thumbs">${d.files.map((f, i) => `<div>${(f.type||'').startsWith('image') ? `<img src="${esc(src(f.path))}" alt="">` : `<span class="fdoc">${esc(f.name || 'PDF')}</span>`}<button type="button" data-rmf="${i}" aria-label="Remover">✕</button></div>`).join('')}</div>
+      <input type="file" id="rUp" accept="image/*,application/pdf" multiple style="margin-top:10px"><p class="note" id="rMsg"></p></div>
+    <div class="acts"><button type="button" class="btn pr" data-a="repPub">Guardar e mostrar ao cliente</button><button type="button" class="btn" data-a="repDraft">Guardar rascunho</button><button type="button" class="btn" data-a="repCancel">Cancelar</button>${d.id ? `<button type="button" class="btn dg" data-a="repDel">${delArm ? 'Confirmar: apagar relatório' : 'Apagar relatório'}</button>` : ''}</div>
+  </form>`;
+}
+function syncRep(){
+  if (!repEdit || !$('#repF')) return;
+  repEdit.network = $('#rNet').value; repEdit.summary = $('#rSum').value; repEdit.highlights = $('#rHi').value; repEdit.next_steps = $('#rNext').value;
+  document.querySelectorAll('[data-met]').forEach(i => { repEdit.metrics[i.dataset.met] = i.value; });
+}
+function newReport(){
+  const r = repFor(month);
+  if (r) { repEdit = { ...r, metrics: { ...(r.metrics||{}) }, top_posts: [...(r.top_posts||[])], files: [...(r.files||[])] }; return; }
+  const mp = posts.filter(p => (p.date||'').slice(0,7) === month), done = mp.filter(p => ['publicado','agendado'].includes(stOf(p))).length;
+  repEdit = { id: null, month, network: 'Instagram', metrics: { publicacoes: done || mp.length || '' }, summary: '', highlights: '', next_steps: '', top_posts: [], files: [], published: false };
+}
+async function saveReport(publish){
+  syncRep(); if (busy) return; busy = true;
+  try {
+    const metrics = {}; METRICS.forEach(([k]) => { const n = parseN(repEdit.metrics[k]); if (n !== null) metrics[k] = n; });
+    const row = { client_id: client.id, month, network: repEdit.network, metrics, summary: repEdit.summary, highlights: repEdit.highlights, next_steps: repEdit.next_steps, top_posts: repEdit.top_posts, files: repEdit.files, published: publish, updated_at: new Date().toISOString() };
+    const q = repEdit.id ? sb.from('reports').update(row).eq('id', repEdit.id) : sb.from('reports').upsert(row, { onConflict: 'client_id,month' });
+    const { error } = await q; if (error) throw error;
+    repEdit = null; delArm = false; await loadClientData(); renderPlanner();
+    toast(publish ? 'Relatório guardado: o cliente já o vê' : 'Rascunho guardado');
+  } catch (err) { toast(errText(err)); } finally { busy = false; }
 }
 
 /* painéis da equipa: editar cliente e acessos */
@@ -621,6 +716,9 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('button,a[data-a]'); if (!t) return;
   const d = t.dataset;
   if (d.f !== undefined) { filter = d.f || null; renderPlanner(); return; }
+  if (d.sec) { syncRep(); section = d.sec; renderPlanner(); return; }
+  if (d.pick) { const i = repEdit.top_posts.indexOf(d.pick); if (i >= 0) repEdit.top_posts.splice(i, 1); else if (repEdit.top_posts.length < 3) repEdit.top_posts.push(d.pick); else { toast('Escolhe no máximo 3.'); return; } t.setAttribute('aria-pressed', i < 0); return; }
+  if (d.rmf) { syncRep(); repEdit.files.splice(Number(d.rmf), 1); renderPlanner(); return; }
   if (d.v) { view = d.v; renderPlanner(); return; }
   if (d.client) { location.hash = '#c-' + d.client; return; }
   if (d.goto) { pendingOpen = d.post; if (location.hash === '#c-' + d.goto) route(); else location.hash = '#c-' + d.goto; return; }
@@ -635,8 +733,14 @@ document.addEventListener('click', async e => {
       await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
       $('#lMsg').style.color = 'var(--ok)'; $('#lMsg').textContent = 'Se o email tiver conta, vais receber um link para criar uma nova palavra-passe.'; break; }
     case 'pw': drawPw(); break;
-    case 'mPrev': month = shiftM(month, -1); client ? renderPlanner() : renderDash(); break;
-    case 'mNext': month = shiftM(month, 1); client ? renderPlanner() : renderDash(); break;
+    case 'mPrev': syncRep(); repEdit = null; delArm = false; month = shiftM(month, -1); client ? renderPlanner() : renderDash(); break;
+    case 'mNext': syncRep(); repEdit = null; delArm = false; month = shiftM(month, 1); client ? renderPlanner() : renderDash(); break;
+    case 'repNew': case 'repEdit': newReport(); delArm = false; renderPlanner(); break;
+    case 'repCancel': repEdit = null; delArm = false; renderPlanner(); break;
+    case 'repPub': saveReport(true); break;
+    case 'repDraft': saveReport(false); break;
+    case 'repDel': if (!delArm) { syncRep(); delArm = true; renderPlanner(); break; }
+      { const { error } = await sb.from('reports').delete().eq('id', repEdit.id); if (error) { toast(errText(error)); break; } repEdit = null; delArm = false; await loadClientData(); renderPlanner(); toast('Relatório apagado'); } break;
     case 'newClient': panel = 'novo'; renderDash(); break;
     case 'closePanel': panel = null; delArm = false; client ? renderPlanner() : renderDash(); break;
     case 'pEdit': panel = 'edit'; delArm = false; renderPlanner(); break;
@@ -653,12 +757,25 @@ document.addEventListener('click', async e => {
     case 'delPost': if (!delArm) { delArm = true; drawPost(); } else deletePost(); break;
   }
 });
-document.addEventListener('change', e => { if (e.target.id === 'fUp' && e.target.files.length) upload([...e.target.files]); });
+document.addEventListener('change', async e => {
+  if (e.target.id === 'fUp' && e.target.files.length) upload([...e.target.files]);
+  if (e.target.id === 'rUp' && e.target.files.length) {
+    syncRep(); const files = [...e.target.files], msg = $('#rMsg');
+    for (const [i, f] of files.entries()) {
+      msg.textContent = `A carregar ${i+1} de ${files.length}…`;
+      const path = `${client.id}/rel-${month}-${uuid()}.${(f.name.split('.').pop()||'jpg').toLowerCase()}`;
+      const { error } = await sb.storage.from('media').upload(path, f, { contentType: f.type });
+      if (error) { toast('Falhou: ' + f.name); continue; }
+      repEdit.files.push({ path, type: f.type, name: f.name });
+    }
+    await signUrls(repEdit.files.map(f => f.path)); renderPlanner();
+  }
+});
 document.addEventListener('scroll', e => { const c = e.target; if (c.id !== 'car') return; const n = $('#cnt'); if (n) n.textContent = (Math.round(c.scrollLeft / c.clientWidth) + 1) + '/' + c.children.length; }, true);
 document.addEventListener('keydown', e => { if (!dlg.open || mode !== 'view' || /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return; const c = $('#car'); if (!c) return;
   if (e.key === 'ArrowRight') c.scrollBy({ left: c.clientWidth, behavior: 'smooth' }); if (e.key === 'ArrowLeft') c.scrollBy({ left: -c.clientWidth, behavior: 'smooth' }); });
 dlg.addEventListener('close', () => { openId = null; mode = 'view'; draft = null; delArm = false; dlg.classList.remove('small'); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && client && me && !(dlg.open && mode !== 'view')) reload(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && client && me && !repEdit && !(dlg.open && mode !== 'view')) reload(); });
 
 boot();
 })();
